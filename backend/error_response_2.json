@@ -1,0 +1,1 @@
+{"success":true,"message":"Registration successful","user":{"name":"Test User","email":"test3@example.com","role":"patient","contact":"1234567890","gender":"male","updated_at":"2026-02-18T10:44:16.000000Z","created_at":"2026-02-18T10:44:16.000000Z","id":21},"token":"9|cxfJI3gprbI7gICfWW37oVrASjoqvsg9ZIwB7LiY1dcf294b","role":"patient"}
