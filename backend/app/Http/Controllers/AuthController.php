@@ -43,30 +43,36 @@ class AuthController extends Controller
 
     public function login(Request $request)
     {
-        // Support both email and username login
-        $credentials = [];
-        if ($request->has('email')) {
-            $credentials['email'] = $request->email;
-        } elseif ($request->has('username')) {
-            $credentials['username'] = $request->username;
+        $user = null;
+
+        if ($request->has('email') && $request->email) {
+            // Patient login via email
+            $user = User::where('email', $request->email)->first();
+        } elseif ($request->has('username') && $request->username) {
+            // Admin/Doctor login via username
+            $user = User::where('username', $request->username)->first();
         } else {
-             return response()->json([
+            return response()->json([
                 'success' => false,
                 'message' => 'Missing credentials'
             ], 400);
         }
 
-        $credentials['password'] = $request->password;
-
-        if (!Auth::attempt($credentials)) {
-             return response()->json([
+        if (!$user || !Hash::check($request->password, $user->password)) {
+            return response()->json([
                 'success' => false,
                 'message' => 'Invalid credentials'
             ], 401);
         }
 
-        $user = Auth::user();
-        
+        // Optionally enforce role check
+        if ($request->has('role') && $request->role && $user->role !== $request->role) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Role mismatch. You are not registered as ' . $request->role
+            ], 403);
+        }
+
         $token = $user->createToken('auth_token')->plainTextToken;
 
         return response()->json([
